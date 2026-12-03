@@ -1,0 +1,1993 @@
+/* =========================================
+   1. FONTS AND GLOBAL SETTINGS
+========================================= */
+
+@import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap");
+
+:root {
+  font-family: "DM Sans", sans-serif;
+  color: #f5f4ff;
+  background: #050711;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+
+  --background: #050711;
+  --purple: #a78bfa;
+  --blue: #66a6ff;
+  --pink: #d58bff;
+  --muted: #999bb2;
+  --mono: "DM Mono", monospace;
+  --heading: "Space Grotesk", sans-serif;
+
+  /* Shared gradient used by buttons and highlights. */
+  --gradient: linear-gradient(110deg, #7458d6, #4269c7, #b05cf0, #7458d6);
+
+  /* Reveal animation shared by every .scroll-reveal element. */
+  --reveal:
+    opacity 0.8s ease var(--reveal-delay, 0ms),
+    translate 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0ms);
+
+  /* These two are updated by JavaScript while scrolling. */
+  --scroll-position: 0;
+  --scroll-progress: 0;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 100px;
+}
+
+body {
+  min-width: 320px;
+  background: var(--background);
+}
+
+button,
+a {
+  font: inherit;
+}
+
+button {
+  color: inherit;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 5px;
+}
+
+/* =========================================
+   2. SCROLL REVEAL (placed early so components can override it)
+========================================= */
+
+.scroll-reveal {
+  opacity: 0;
+  translate: 0 45px;
+  transition: var(--reveal);
+}
+
+.scroll-reveal.visible {
+  opacity: 1;
+  translate: 0 0;
+}
+
+/* =========================================
+   3. MAIN APP AND COSMIC BACKGROUND
+========================================= */
+
+.app {
+  position: relative;
+  min-height: 100vh;
+  overflow: hidden;
+  background: transparent;
+  isolation: isolate;
+}
+
+/* Thin bar at the top that fills while you scroll. */
+.scroll-progress {
+  position: fixed;
+  z-index: 30;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, #7458d6, #66a6ff, #d58bff);
+  box-shadow: 0 0 12px #9278ff;
+  transform: scaleX(var(--scroll-progress));
+  transform-origin: left;
+  pointer-events: none;
+}
+
+.space-background {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 15% 20%, #101332 0%, transparent 40%),
+    radial-gradient(ellipse at 85% 75%, #15102d 0%, transparent 42%),
+    #050711;
+  pointer-events: none;
+}
+
+/*
+  STAR LAYERS: Each layer repeats a small tile of stars.
+  Scrolling shifts the background-position, and the speeds differ per layer
+  (far = slow, near = fast), which creates a depth (parallax) effect.
+*/
+.star-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.stars-far {
+  background-image:
+    radial-gradient(1px 1px at 30px 40px, #ffffff 99%, transparent),
+    radial-gradient(1px 1px at 130px 200px, #a9baff 99%, transparent),
+    radial-gradient(1px 1px at 210px 90px, #ffffff 99%, transparent),
+    radial-gradient(1px 1px at 90px 140px, #c8b5ff 99%, transparent),
+    radial-gradient(1px 1px at 240px 235px, #ffffff 99%, transparent);
+  background-size: 260px 260px;
+  background-position: 0 calc(var(--scroll-position) * -0.06px);
+  opacity: 0.5;
+  animation: twinkle 7s ease-in-out infinite alternate;
+}
+
+.stars-mid {
+  background-image:
+    radial-gradient(1.5px 1.5px at 60px 80px, #ffffff 99%, transparent),
+    radial-gradient(1px 1px at 200px 300px, #a9baff 99%, transparent),
+    radial-gradient(2px 2px at 340px 150px, #ffffff 99%, transparent),
+    radial-gradient(1px 1px at 380px 380px, #c8b5ff 99%, transparent),
+    radial-gradient(1.5px 1.5px at 140px 220px, #ffffff 99%, transparent);
+  background-size: 420px 420px;
+  background-position: 0 calc(var(--scroll-position) * -0.16px);
+  opacity: 0.6;
+  animation: twinkle 5s ease-in-out infinite alternate-reverse;
+}
+
+.stars-near {
+  background-image:
+    radial-gradient(2px 2px at 100px 120px, #ffffff 99%, transparent),
+    radial-gradient(3px 3px at 420px 330px, #d6caff 99%, transparent),
+    radial-gradient(2px 2px at 300px 520px, #9fc2ff 99%, transparent);
+  background-size: 600px 600px;
+  background-position: 0 calc(var(--scroll-position) * -0.35px);
+  opacity: 0.8;
+  animation: twinkle 4s ease-in-out infinite alternate;
+}
+
+@keyframes twinkle {
+  from {
+    filter: brightness(0.7);
+  }
+
+  to {
+    filter: brightness(1.4);
+  }
+}
+
+/* NEBULAS: Soft glowing clouds that drift upward while scrolling. */
+.nebula {
+  position: absolute;
+  width: 650px;
+  height: 650px;
+  border-radius: 50%;
+  filter: blur(100px);
+  opacity: 0.15;
+  animation: nebulaFloat 18s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.nebula-one {
+  top: 5%;
+  left: -15%;
+  background: #4935c5;
+  transform: translateY(calc(var(--scroll-position) * -0.08px));
+}
+
+.nebula-two {
+  top: 35%;
+  right: -20%;
+  background: #1768be;
+  animation-delay: -5s;
+  transform: translateY(calc(var(--scroll-position) * -0.14px));
+}
+
+.nebula-three {
+  bottom: -20%;
+  left: 35%;
+  background: #7534a8;
+  animation-delay: -10s;
+  transform: translateY(calc(var(--scroll-position) * -0.1px));
+}
+
+/* PLANET + MOON: Rise through the screen and spin slowly as you scroll. */
+.bg-planet {
+  position: absolute;
+  top: 62%;
+  right: -4%;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 28%, #8f7dff, transparent 45%),
+    radial-gradient(circle at 60% 70%, #2a2a7a, #0b0c24 70%);
+  box-shadow:
+    0 0 70px #6a55d440,
+    inset -25px -30px 60px #04050f;
+  opacity: 0.55;
+  transform:
+    translateY(calc(var(--scroll-position) * -0.22px))
+    rotate(calc(var(--scroll-position) * 0.02deg));
+}
+
+/* Ring around the planet. */
+.bg-planet::before {
+  content: "";
+  position: absolute;
+  top: 34%;
+  left: -38%;
+  width: 176%;
+  height: 32%;
+  border: 3px solid #b8a3ff55;
+  border-radius: 50%;
+  rotate: -18deg;
+}
+
+.bg-moon {
+  position: absolute;
+  top: 118%;
+  left: 7%;
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 30%, #d9e4ff, transparent 40%),
+    radial-gradient(circle at 60% 65%, #4f62a8, #151a3d 75%);
+  box-shadow: 0 0 45px #5e8eff40;
+  opacity: 0.6;
+  transform: translateY(calc(var(--scroll-position) * -0.4px));
+}
+
+/* SHOOTING STARS: Quick streaks that appear now and then. */
+.shooting-star {
+  position: absolute;
+  width: 140px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #ffffff);
+  border-radius: 2px;
+  rotate: 35deg;
+  opacity: 0;
+  animation: shoot 9s linear infinite;
+}
+
+.shoot-one {
+  top: 8%;
+  left: 15%;
+}
+
+.shoot-two {
+  top: 30%;
+  left: 55%;
+  animation-delay: 3.5s;
+  animation-duration: 12s;
+}
+
+.shoot-three {
+  top: 55%;
+  left: 5%;
+  animation-delay: 7s;
+  animation-duration: 11s;
+}
+
+@keyframes nebulaFloat {
+  from {
+    translate: 0 0;
+    scale: 1;
+  }
+
+  to {
+    translate: 70px 50px;
+    scale: 1.15;
+  }
+}
+
+@keyframes shoot {
+  0% {
+    opacity: 0;
+    translate: 0 0;
+  }
+
+  2% {
+    opacity: 1;
+  }
+
+  9% {
+    opacity: 0;
+    translate: 600px 420px;
+  }
+
+  100% {
+    opacity: 0;
+    translate: 600px 420px;
+  }
+}
+
+/* =========================================
+   4. CUSTOM CURSOR
+========================================= */
+
+.custom-cursor {
+  position: fixed;
+  z-index: 100;
+  width: 13px;
+  height: 13px;
+  border: 1px solid #b8a3ff;
+  border-radius: 50%;
+  background: #9b83ff30;
+  box-shadow: 0 0 18px #9677ff;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  transition:
+    width 0.25s ease,
+    height 0.25s ease,
+    background 0.25s ease,
+    opacity 0.3s ease;
+}
+
+.custom-cursor.cursor-ready {
+  opacity: 1;
+}
+
+/* Grows when hovering buttons, links, and cards. */
+.custom-cursor.cursor-hover {
+  width: 44px;
+  height: 44px;
+  background: #9b83ff22;
+}
+
+/* Hide the custom cursor on touch screens. */
+@media (hover: none) {
+  .custom-cursor {
+    display: none;
+  }
+}
+
+/* =========================================
+   5. NAVIGATION BAR
+========================================= */
+
+.navbar {
+  position: fixed;
+  z-index: 20;
+  top: 18px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(1120px, calc(100% - 48px));
+  padding: 15px 24px;
+  border: 1px solid #ffffff18;
+  border-radius: 15px;
+  background: #0a0d1bc9;
+  backdrop-filter: blur(20px);
+  transform: translateX(-50%);
+}
+
+.brand {
+  border: 0;
+  background: transparent;
+  font-family: var(--heading);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  transition: text-shadow 0.3s ease;
+}
+
+.brand:hover {
+  text-shadow: 0 0 18px #a78bfa;
+}
+
+.brand span,
+.hero h1 span,
+.section-heading h2 span,
+.contact h2 span {
+  color: var(--purple);
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+
+.nav-links button {
+  position: relative;
+  border: 0;
+  background: transparent;
+  color: #b9bbcd;
+  font-size: 13px;
+  transition: color 0.25s ease;
+}
+
+/* Gradient underline that grows from the left on hover. */
+.nav-links button::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -6px;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, #a78bfa, #66a6ff);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.3s ease;
+}
+
+.nav-links button:hover {
+  color: white;
+}
+
+.nav-links button:hover::after {
+  transform: scaleX(1);
+}
+
+/* The Contact button fills with a gradient on hover. */
+.nav-links .nav-contact {
+  padding: 10px 17px;
+  border: 1px solid #9b83ff70;
+  border-radius: 8px;
+  background: var(--gradient);
+  background-size: 0% 100%;
+  background-repeat: no-repeat;
+  color: white;
+  transition:
+    background-size 0.4s ease,
+    box-shadow 0.3s ease,
+    color 0.25s ease;
+}
+
+.nav-links .nav-contact::after {
+  display: none;
+}
+
+.nav-links .nav-contact:hover {
+  background-size: 100% 100%;
+  box-shadow: 0 0 22px #8a6cf560;
+}
+
+/* =========================================
+   6. SHARED SECTION STYLING
+========================================= */
+
+.section {
+  position: relative;
+  width: min(1120px, calc(100% - 48px));
+  margin: auto;
+}
+
+.eyebrow {
+  color: #a99bd8;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 2px;
+}
+
+.section-heading {
+  max-width: 750px;
+  margin-bottom: 55px;
+}
+
+.section-heading h2 {
+  margin-top: 17px;
+  font-family: var(--heading);
+  font-size: clamp(34px, 5vw, 54px);
+  line-height: 1.15;
+  letter-spacing: -2px;
+}
+
+.section-description {
+  margin-top: 18px;
+  color: var(--muted);
+  line-height: 1.8;
+}
+
+/* =========================================
+   7. BUTTONS (gradient + shine + arrow on hover)
+========================================= */
+
+.primary-button,
+.secondary-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 48px;
+  padding: 0 22px;
+  overflow: hidden;
+  border-radius: 8px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* Arrow that slides diagonally when the button is hovered. */
+.btn-arrow {
+  display: inline-block;
+  transition: transform 0.3s ease;
+}
+
+.primary-button:hover .btn-arrow,
+.secondary-button:hover .btn-arrow,
+.project-link:hover .btn-arrow {
+  transform: translate(4px, -4px);
+}
+
+/* PRIMARY: Animated gradient that slides across, plus a light shine sweep. */
+.primary-button {
+  border: 1px solid #9b83ff;
+  background: var(--gradient);
+  background-size: 300% 100%;
+  background-position: 0% 0;
+  color: white;
+  box-shadow: 0 0 25px #775bdb35;
+  transition:
+    background-position 0.7s ease,
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.primary-button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, #ffffff55 50%, transparent 70%);
+  transform: translateX(-120%);
+  transition: transform 0.7s ease;
+}
+
+.primary-button:hover {
+  background-position: 100% 0;
+  transform: translateY(-4px) scale(1.03);
+  box-shadow:
+    0 0 40px #9278ffaa,
+    0 12px 30px #00000050;
+}
+
+.primary-button:hover::before {
+  transform: translateX(120%);
+}
+
+.primary-button:active {
+  transform: translateY(-1px) scale(0.99);
+}
+
+/* SECONDARY: A gradient fills the button from left to right on hover. */
+.secondary-button {
+  border: 1px solid #ffffff30;
+  background:
+    linear-gradient(110deg, #7458d6, #4269c7) left center / 0% 100% no-repeat,
+    #ffffff08;
+  color: #e2e1ef;
+  transition:
+    background-size 0.45s ease,
+    border-color 0.3s ease,
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.secondary-button:hover {
+  background-size: 100% 100%, auto;
+  border-color: var(--purple);
+  color: white;
+  transform: translateY(-4px);
+  box-shadow: 0 0 28px #7458d655;
+}
+
+.resume-button {
+  margin-top: 32px;
+}
+
+/* =========================================
+   8. HERO SECTION
+========================================= */
+
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 850px;
+  padding-top: 100px;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 650px;
+}
+
+.hero .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #72e6b0;
+  box-shadow: 0 0 12px #72e6b0;
+}
+
+.hero h1 {
+  margin-top: 28px;
+  font-family: var(--heading);
+  font-size: clamp(55px, 8vw, 95px);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -5px;
+}
+
+.hero-role {
+  margin-top: 20px;
+  color: #d6d2ef;
+  font-family: var(--heading);
+  font-size: clamp(17px, 2vw, 22px);
+  font-weight: 500;
+}
+
+.hero-description {
+  max-width: 520px;
+  margin-top: 20px;
+  color: #a7a9bd;
+  font-size: 16px;
+  line-height: 1.9;
+}
+
+.hero-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-top: 35px;
+}
+
+.hero-socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 55px;
+  color: #85879d;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.hero-socials a {
+  transition:
+    color 0.25s ease,
+    text-shadow 0.25s ease;
+}
+
+.hero-socials a:hover {
+  color: white;
+  text-shadow: 0 0 12px #a78bfa;
+}
+
+/* =========================================
+   9. HERO PLANET AND ORBITS
+========================================= */
+
+.hero-art {
+  position: absolute;
+  top: 50%;
+  right: 1%;
+  width: 420px;
+  height: 420px;
+  transform: translateY(-50%);
+  animation: planetEntrance 1.2s ease both;
+}
+
+.planet {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  width: 155px;
+  height: 155px;
+  place-items: center;
+  border: 1px solid #b8a3ff70;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 25%, #b2a1ff, transparent 25%),
+    radial-gradient(circle at 65% 70%, #314f9e, #171536 65%);
+  box-shadow:
+    0 0 50px #7965e655,
+    inset -15px -20px 40px #080a1b;
+  transform: translate(-50%, -50%);
+  animation: planetPulse 5s ease-in-out infinite alternate;
+}
+
+.planet span {
+  color: #ffffffc9;
+  font-family: var(--heading);
+  font-size: 36px;
+  font-weight: 700;
+}
+
+.orbit {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border: 1px solid #a28bff45;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.orbit-one {
+  width: 250px;
+  height: 250px;
+  animation: orbitSpin 25s linear infinite;
+}
+
+.orbit-two {
+  width: 340px;
+  height: 340px;
+  transform: translate(-50%, -50%) rotate(55deg) scaleY(0.45);
+  animation: orbitSpin 35s linear infinite reverse;
+}
+
+.orbit-three {
+  width: 410px;
+  height: 410px;
+  border-color: #5e8eff35;
+}
+
+.orbit-label {
+  position: absolute;
+  color: #9c9db8;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+.label-top {
+  top: 10%;
+  right: 0;
+}
+
+.label-bottom {
+  bottom: 8%;
+  left: 0;
+}
+
+.floating-star {
+  position: absolute;
+  color: #b7a6ff;
+  text-shadow: 0 0 15px #9c83ff;
+  animation: starPulse 3s ease-in-out infinite alternate;
+}
+
+.star-a {
+  top: 20%;
+  left: 15%;
+  font-size: 25px;
+}
+
+.star-b {
+  right: 8%;
+  bottom: 25%;
+  font-size: 32px;
+  animation-delay: 1s;
+}
+
+.star-c {
+  top: 45%;
+  right: -2%;
+  font-size: 17px;
+  animation-delay: 1.5s;
+}
+
+.scroll-indicator {
+  position: absolute;
+  bottom: 50px;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #777b95;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 2px;
+}
+
+.scroll-indicator span {
+  width: 35px;
+  height: 1px;
+  background: var(--purple);
+}
+
+@keyframes planetEntrance {
+  from {
+    opacity: 0;
+    translate: 35px 0;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes planetPulse {
+  from {
+    box-shadow: 0 0 35px #7965e655;
+  }
+
+  to {
+    box-shadow: 0 0 70px #7965e699;
+  }
+}
+
+@keyframes orbitSpin {
+  from {
+    rotate: 0deg;
+  }
+
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes starPulse {
+  from {
+    opacity: 0.4;
+    scale: 0.8;
+  }
+
+  to {
+    opacity: 1;
+    scale: 1.2;
+  }
+}
+
+/* =========================================
+   10. MOVING MARQUEE
+========================================= */
+
+.marquee {
+  overflow: hidden;
+  padding: 25px 0;
+  border-top: 1px solid #ffffff12;
+  border-bottom: 1px solid #ffffff12;
+  background: #ffffff05;
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeMove 40s linear infinite;
+}
+
+.marquee-track span {
+  padding-right: 35px;
+  color: #aaa2d0;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 4px;
+  white-space: nowrap;
+}
+
+@keyframes marqueeMove {
+  from {
+    transform: translateX(0);
+  }
+
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* =========================================
+   11. GLOW CARDS (light follows the mouse)
+========================================= */
+
+.glow-card {
+  position: relative;
+  isolation: isolate;
+}
+
+.glow-card::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    450px circle at var(--mx, 50%) var(--my, 50%),
+    #9d87ef2e,
+    transparent 45%
+  );
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.glow-card:hover::before {
+  opacity: 1;
+}
+
+/* =========================================
+   12. ABOUT SECTION
+========================================= */
+
+.about {
+  padding-top: 140px;
+  padding-bottom: 130px;
+}
+
+.about-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 80px;
+  align-items: start;
+}
+
+.about-intro {
+  color: #e9e8f5;
+  font-family: var(--heading);
+  font-size: 25px;
+  line-height: 1.55;
+}
+
+.about-text {
+  margin-top: 22px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 2;
+}
+
+.about-card {
+  padding: 30px;
+  border: 1px solid #ffffff18;
+  border-radius: 14px;
+  background: linear-gradient(140deg, #15182aab, #0c1020b5);
+  box-shadow: 0 15px 60px #00000020;
+  transition:
+    var(--reveal),
+    border-color 0.35s ease,
+    transform 0.35s ease;
+}
+
+.about-card:hover {
+  border-color: #9d87ef75;
+  transform: translateY(-5px);
+}
+
+/* Photo with a gradient frame. */
+.portrait {
+  width: 100%;
+  aspect-ratio: 1 / 1.05;
+  margin-bottom: 28px;
+  overflow: hidden;
+  border: 1px solid #b8a3ff55;
+  border-radius: 12px;
+  box-shadow: 0 0 35px #7965e633;
+}
+
+.portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center bottom;
+  transition: transform 0.6s ease;
+}
+
+.about-card:hover .portrait img {
+  transform: scale(1.05);
+}
+
+.card-label {
+  margin-bottom: 10px;
+  color: #a99bd8;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.detail-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 17px 0;
+  border-bottom: 1px solid #ffffff12;
+}
+
+.detail-row:last-child {
+  border-bottom: 0;
+}
+
+.detail-row span {
+  color: #777b95;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.detail-row strong {
+  color: #e5e4f1;
+  font-size: 13px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================
+   13. SKILLS SECTION
+========================================= */
+
+.skills {
+  padding-top: 40px;
+  padding-bottom: 140px;
+}
+
+.skills-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  border-top: 1px solid #ffffff20;
+}
+
+.skill-item {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 23px 10px;
+  border-bottom: 1px solid #ffffff20;
+  color: #e7e6f4;
+  font-family: var(--heading);
+  font-size: 18px;
+  transition:
+    var(--reveal),
+    color 0.3s ease,
+    padding 0.3s ease;
+}
+
+/* Gradient wash that sweeps in from the left on hover. */
+.skill-item::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(90deg, #7458d63d, #4269c71f, transparent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s ease;
+}
+
+.skill-item:nth-child(odd) {
+  margin-right: 25px;
+}
+
+.skill-item:hover {
+  padding-left: 20px;
+  color: #cbbcff;
+}
+
+.skill-item:hover::before {
+  transform: scaleX(1);
+}
+
+.skill-number {
+  color: #777b95;
+  font-family: var(--mono);
+  font-size: 10px;
+}
+
+.skill-symbol {
+  margin-left: auto;
+  color: #9d87ef;
+  transition: transform 0.5s ease;
+}
+
+.skill-item:hover .skill-symbol {
+  transform: rotate(180deg) scale(1.3);
+}
+
+/* =========================================
+   14. PROJECT GALLERY
+========================================= */
+
+.projects {
+  padding-top: 50px;
+  padding-bottom: 140px;
+}
+
+.project-list {
+  display: flex;
+  flex-direction: column;
+  gap: 65px;
+}
+
+.project-card {
+  display: grid;
+  grid-template-columns: 1fr 0.9fr;
+  gap: 55px;
+  align-items: center;
+  padding: 24px;
+  border: 1px solid #ffffff15;
+  border-radius: 16px;
+  background: linear-gradient(130deg, #15182a9c, #090d1bbd);
+  transition:
+    var(--reveal),
+    border-color 0.35s ease,
+    box-shadow 0.35s ease,
+    transform 0.35s ease;
+}
+
+/* Alternating positions create the diagonal gallery effect. */
+.project-card:nth-child(even) {
+  margin-left: 7%;
+}
+
+.project-card:nth-child(odd) {
+  margin-right: 7%;
+}
+
+.project-card:hover {
+  border-color: #9d87ef75;
+  box-shadow: 0 15px 50px #6553bc30;
+  transform: translateY(-7px);
+}
+
+/* Slight image rotation gives the gallery a dynamic appearance. */
+.project-card:nth-child(odd) .project-image {
+  transform: rotate(-1.5deg);
+}
+
+.project-card:nth-child(even) .project-image {
+  transform: rotate(1.5deg);
+}
+
+.project-image {
+  position: relative;
+  display: grid;
+  min-height: 280px;
+  overflow: hidden;
+  place-items: center;
+  border: 1px solid #ffffff15;
+  border-radius: 10px;
+  background:
+    radial-gradient(circle at 25% 30%, #5842a7, transparent 40%),
+    radial-gradient(circle at 75% 75%, #20538a, transparent 45%),
+    #11152a;
+  transition: transform 0.4s ease;
+}
+
+.project-card:hover .project-image {
+  transform: rotate(0deg) scale(1.01);
+}
+
+.project-image img {
+  position: absolute;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  transition: transform 0.5s ease;
+}
+
+ 
+/* Show the complete screenshot when hovering */
+.project-card:hover .project-image img {
+  object-fit: contain;
+  transform: none;
+  background: #050711;
+}
+
+/* Keep the normal cropped preview before hovering */
+.project-image img {
+  object-fit: cover;
+  transition: transform 0.5s ease, object-position 0.5s ease;
+}
+
+
+.project-image-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  padding: 20px;
+  color: #ffffffb0;
+  font-family: var(--heading);
+  text-align: center;
+}
+
+.project-image-placeholder span {
+  color: #c3b5ff;
+  font-size: 55px;
+  font-weight: 700;
+  opacity: 0.6;
+}
+
+.project-image-placeholder p {
+  font-size: 13px;
+  letter-spacing: 2px;
+}
+
+/* Hover overlay: Displays the project title over the image. */
+.project-overlay {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 25px;
+  background: linear-gradient(transparent 20%, rgba(5, 7, 17, 0.92) 100%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.project-card:hover .project-overlay {
+  opacity: 1;
+}
+
+.project-overlay h3 {
+  color: white;
+  font-family: var(--heading);
+  font-size: 22px;
+}
+
+.project-overlay span {
+  color: #c4b7ff;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.project-info {
+  padding: 20px 10px;
+}
+
+.project-info h3 {
+  margin-top: 15px;
+  font-family: var(--heading);
+  font-size: 27px;
+}
+
+.project-info > p:not(.eyebrow) {
+  margin-top: 15px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+.technology-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 22px;
+}
+
+.technology-list span {
+  padding: 7px 10px;
+  border: 1px solid #9d87ef35;
+  border-radius: 5px;
+  background: #9d87ef0b;
+  color: #c4b7ff;
+  font-family: var(--mono);
+  font-size: 9px;
+  transition:
+    background 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease,
+    transform 0.3s ease;
+}
+
+.technology-list span:hover {
+  border-color: transparent;
+  background: linear-gradient(110deg, #7458d6, #4269c7);
+  color: white;
+  transform: translateY(-3px);
+}
+
+/* GitHub / Live Demo links. */
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 26px;
+}
+
+.project-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 1px solid #9d87ef50;
+  border-radius: 8px;
+  background:
+    linear-gradient(110deg, #7458d6, #4269c7) left center / 0% 100% no-repeat,
+    transparent;
+  color: #d9d0ff;
+  font-size: 12px;
+  transition:
+    background-size 0.4s ease,
+    border-color 0.3s ease,
+    color 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.project-link:hover {
+  background-size: 100% 100%, auto;
+  border-color: var(--purple);
+  color: white;
+  box-shadow: 0 0 22px #7458d655;
+}
+
+/* =========================================
+   15. DIAGONAL GALLERY (scroll-driven)
+========================================= */
+
+.diagonal-gallery {
+  position: relative;
+  padding-bottom: 60px;
+  --gallery-progress: 0;
+}
+
+/* Un-rotated window that fades the left and right edges. */
+.diagonal-viewport {
+  padding: 180px 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+}
+
+/* The stage is wider than the screen and tilted, so every row runs diagonally. */
+.diagonal-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 130%;
+  margin-left: -15%;
+  rotate: -8deg;
+}
+
+.gallery-row {
+  display: flex;
+  gap: 24px;
+  width: max-content;
+  will-change: transform;
+}
+
+/* Scroll down: this row slides to the right. */
+.row-forward {
+  transform: translateX(calc(-22% + var(--gallery-progress) * 22%));
+}
+
+/* Scroll down: this row slides to the left. */
+.row-backward {
+  transform: translateX(calc(var(--gallery-progress) * -22%));
+}
+
+.gallery-card {
+  position: relative;
+  flex: 0 0 auto;
+  width: 300px;
+  height: 190px;
+  overflow: hidden;
+  border: 1px solid #ffffff22;
+  border-radius: 14px;
+  background: #11152a;
+  box-shadow: 0 20px 50px #00000060;
+  transition:
+    transform 0.4s ease,
+    border-color 0.4s ease,
+    box-shadow 0.4s ease;
+}
+
+.gallery-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  transition: transform 0.6s ease;
+}
+
+/* Gradient + project name that fade in on hover. */
+.gallery-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 40%, #3a2a8acc 100%);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.gallery-card span {
+  position: absolute;
+  z-index: 2;
+  bottom: 14px;
+  left: 16px;
+  color: white;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  opacity: 0;
+  translate: 0 8px;
+  transition:
+    opacity 0.4s ease,
+    translate 0.4s ease;
+}
+
+.gallery-card:hover {
+  z-index: 3;
+  border-color: #b8a3ff;
+  box-shadow: 0 0 45px #8b6dff66;
+  transform: scale(1.07);
+}
+
+.gallery-card:hover img {
+  transform: scale(1.08);
+}
+
+.gallery-card:hover::after,
+.gallery-card:hover span {
+  opacity: 1;
+}
+
+.gallery-card:hover span {
+  translate: 0 0;
+}
+
+/* =========================================
+   16. CONTACT SECTION
+========================================= */
+
+.contact {
+  padding-top: 100px;
+  padding-bottom: 140px;
+  text-align: center;
+}
+
+.contact h2 {
+  margin-top: 25px;
+  font-family: var(--heading);
+  font-size: clamp(50px, 8vw, 85px);
+  line-height: 1.05;
+  letter-spacing: -4px;
+}
+
+.contact-description {
+  max-width: 500px;
+  margin: 25px auto 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+/* Keeps the reveal animation AND the button hover transitions. */
+.contact-button {
+  margin-top: 30px;
+  transition:
+    var(--reveal),
+    background-position 0.7s ease,
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 30px;
+  margin-top: 45px;
+  color: #aaa2d0;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.contact-links a {
+  transition:
+    color 0.25s ease,
+    text-shadow 0.25s ease;
+}
+
+.contact-links a:hover {
+  color: white;
+  text-shadow: 0 0 14px #a78bfa;
+}
+
+/* =========================================
+   17. FOOTER
+========================================= */
+
+.footer {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 25px max(24px, calc((100% - 1120px) / 2));
+  border-top: 1px solid #ffffff15;
+  color: #777b95;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+
+.footer button {
+  border: 0;
+  background: transparent;
+  color: #b8a5ff;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 1px;
+  transition:
+    color 0.25s ease,
+    text-shadow 0.25s ease;
+}
+
+.footer button:hover {
+  color: white;
+  text-shadow: 0 0 14px #a78bfa;
+}
+
+/* =========================================
+   18. TABLET RESPONSIVENESS
+========================================= */
+
+@media (max-width: 900px) {
+  .hero-art {
+    right: -12%;
+    opacity: 0.45;
+    transform: translateY(-50%) scale(0.8);
+  }
+
+  .hero-content {
+    max-width: 620px;
+  }
+
+  .about-grid {
+    gap: 35px;
+  }
+
+  .project-card {
+    gap: 25px;
+  }
+
+  .project-card:nth-child(even) {
+    margin-left: 3%;
+  }
+
+  .project-card:nth-child(odd) {
+    margin-right: 3%;
+  }
+
+  .bg-planet {
+    width: 260px;
+    height: 260px;
+  }
+}
+
+/* =========================================
+   19. MOBILE RESPONSIVENESS
+========================================= */
+
+@media (max-width: 650px) {
+  .navbar {
+    top: 10px;
+    width: calc(100% - 24px);
+    padding: 13px 15px;
+  }
+
+  .brand {
+    font-size: 18px;
+  }
+
+  .nav-links {
+    gap: 12px;
+  }
+
+  .nav-links button {
+    font-size: 10px;
+  }
+
+  .nav-links .nav-contact {
+    padding: 7px 9px;
+  }
+
+  .section {
+    width: calc(100% - 36px);
+  }
+
+  .hero {
+    min-height: 760px;
+    padding-top: 130px;
+  }
+
+  .hero h1 {
+    font-size: clamp(52px, 13vw, 72px);
+    letter-spacing: -3px;
+  }
+
+  .hero-description {
+    font-size: 14px;
+  }
+
+  .hero-art {
+    top: 60%;
+    right: -40%;
+    opacity: 0.23;
+    transform: translateY(-50%) scale(0.7);
+  }
+
+  .hero-socials {
+    margin-top: 35px;
+  }
+
+  .scroll-indicator {
+    bottom: 35px;
+  }
+
+  .about,
+  .skills,
+  .projects {
+    padding-top: 90px;
+    padding-bottom: 80px;
+  }
+
+  .section-heading {
+    margin-bottom: 35px;
+  }
+
+  .about-grid {
+    grid-template-columns: 1fr;
+    gap: 35px;
+  }
+
+  .about-intro {
+    font-size: 21px;
+  }
+
+  .skills-list {
+    grid-template-columns: 1fr;
+  }
+
+  .skill-item:nth-child(odd) {
+    margin-right: 0;
+  }
+
+  /* On mobile, cards become a normal single-column gallery. */
+  .project-card,
+  .project-card:nth-child(even),
+  .project-card:nth-child(odd) {
+    grid-template-columns: 1fr;
+    gap: 15px;
+    margin-left: 0;
+    margin-right: 0;
+    padding: 15px;
+  }
+
+  .project-card:nth-child(odd) .project-image,
+  .project-card:nth-child(even) .project-image {
+    transform: none;
+  }
+
+  .project-image {
+    min-height: 220px;
+  }
+
+  .project-info {
+    padding: 15px 5px;
+  }
+
+  .project-info h3 {
+    font-size: 23px;
+  }
+
+  /* Touchscreens don't have hover, so keep the title visible. */
+  .project-overlay {
+    opacity: 1;
+  }
+
+  /* Smaller, gentler diagonal gallery for phones. */
+  .diagonal-viewport {
+    padding: 120px 0;
+  }
+
+  .diagonal-stage {
+    gap: 16px;
+    rotate: -6deg;
+  }
+
+  .gallery-row {
+    gap: 16px;
+  }
+
+  .gallery-card {
+    width: 220px;
+    height: 140px;
+  }
+
+  .bg-planet {
+    width: 200px;
+    height: 200px;
+  }
+
+  .contact {
+    padding-top: 80px;
+    padding-bottom: 90px;
+  }
+
+  .contact h2 {
+    font-size: 55px;
+    letter-spacing: -2px;
+  }
+
+  .footer {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+/* =========================================
+   20. ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .scroll-reveal {
+    opacity: 1;
+    translate: none;
+  }
+
+  /* Keep the background and gallery still for people who prefer less motion. */
+  .star-layer {
+    background-position: 0 0;
+  }
+
+  .nebula,
+  .bg-planet,
+  .bg-moon,
+  .row-forward,
+  .row-backward {
+    transform: none;
+  }
+}
+
+/* =====================================
+   HEADING COLORS — IMPROVED READABILITY
+===================================== */
+
+/* Main section headings */
+.section-heading h2,
+.contact h2 {
+  color: #F4F7FF !important;
+  text-shadow: 0 0 18px rgba(114, 200, 255, 0.15);
+}
+
+/* Highlighted words */
+.section-heading h2 span,
+.contact h2 span {
+  color: #75D9FF !important;
+  text-shadow: 0 0 20px rgba(117, 217, 255, 0.45);
+}
+
+/* Smaller headings */
+.about-intro,
+.project-info h3,
+.hero-role {
+  color: #E5EDFF !important;
+}
+
+/* Body descriptions */
+.about-text,
+.contact-description,
+.section-description,
+.project-info > p:not(.eyebrow) {
+  color: #C5D2EA !important;
+}
+
+/* =====================================
+   FORCE TEXT COLORS — READABILITY FIX
+===================================== */
+
+/* Main headings */
+h1,
+h2,
+h3,
+.section-heading h2,
+.contact h2 {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  opacity: 1 !important;
+}
+
+/* Highlighted heading words */
+h1 span,
+h2 span,
+h3 span,
+.section-heading h2 span,
+.contact h2 span {
+  color: #75D9FF !important;
+  -webkit-text-fill-color: #75D9FF !important;
+  opacity: 1 !important;
+}
+
+/* Smaller text and descriptions */
+.about-intro,
+.about-text,
+.contact-description,
+.section-description,
+.project-info h3,
+.project-info p {
+  color: #E5EDFF !important;
+  -webkit-text-fill-color: #E5EDFF !important;
+}
+
+/* =========================================
+   FINAL HEADING COLOR FIX
+========================================= */
+
+/* Main hero heading */
+.hero h1 {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+
+/* Section headings */
+.section-heading h2,
+.contact h2 {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+
+/* Purple highlighted words become bright cyan */
+.brand span,
+.hero h1 span,
+.section-heading h2 span,
+.contact h2 span {
+  color: #65DFFF !important;
+  -webkit-text-fill-color: #65DFFF !important;
+}
+
+/* Other important headings */
+.about-intro,
+.project-info h3,
+.hero-role {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+
+/* Paragraphs */
+.about-text,
+.contact-description,
+.section-description,
+.project-info > p:not(.eyebrow) {
+  color: #D0D9EE !important;
+  -webkit-text-fill-color: #D0D9EE !important;
+}
+
+
+/* =========================================
+   IMAGE-ONLY HOVER POPUP
+========================================= */
+
+/* Keep the project card in its normal position */
+.project-card {
+  overflow: visible;
+}
+
+/* Only expand the image container being hovered */
+.project-image {
+  position: relative;
+  overflow: hidden;
+  transition: z-index 0.3s ease;
+}
+
+/* Put only the hovered image above nearby content */
+.project-image:hover {
+  z-index: 50;
+  overflow: visible;
+}
+
+/* Floating image preview */
+.project-image:hover img {
+  position: absolute;
+  z-index: 50;
+  top: 50%;
+  left: 50%;
+  width: auto;
+  height: auto;
+  max-width: min(70vw, 480px);
+  max-height: 65vh;
+  object-fit: contain;
+  transform: translate(-50%, -50%) scale(1.03);
+  border: 1px solid #a78bfa;
+  border-radius: 12px;
+  box-shadow: 0 15px 50px #000000dd, 0 0 25px #a78bfa66;
+}
+
+/* Keep normal image behavior on mobile */
+@media (max-width: 650px) {
+  .project-image:hover {
+    overflow: hidden;
+  }
+
+  .project-image:hover img {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    object-fit: cover;
+    transform: none;
+  }
+}
+
+/* =========================================
+   FIX IMAGE POPUP LAYERING
+========================================= */
+
+/* Keep project cards in a controllable stacking order */
+.project-card {
+  position: relative;
+  z-index: 1;
+  overflow: visible;
+}
+
+/* Bring only the card with the hovered image forward */
+.project-card:has(.project-image:hover) {
+  z-index: 999;
+}
+
+/* Bring the hovered image above everything in its card */
+.project-image:hover {
+  position: relative;
+  z-index: 1000;
+  overflow: visible;
+}
+
+.project-image:hover img {
+  z-index: 1001 !important;
+}
+
+/* Keep the popup from being clipped by the card */
+.project-card:has(.project-image:hover) .project-image {
+  overflow: visible;
+}
+
+@media (max-width: 650px) {
+  .project-card:has(.project-image:hover) {
+    z-index: 1;
+  }
+}
