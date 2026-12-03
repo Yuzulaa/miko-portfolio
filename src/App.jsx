@@ -575,10 +575,10 @@ function App() {
           </p>
 
           <a
-            className="primary-button contact-button scroll-reveal"
-            href={`mailto:${LINKS.email}`}
-          >
-            Send Me an Email <span className="btn-arrow">↗</span>
+             className="primary-button contact-button scroll-reveal"
+  href="mailto:mikomiru8@gmail.com"
+>
+  Send Me an Email <span className="btn-arrow">↗</span>
           </a>
 
           <div className="contact-links scroll-reveal">
